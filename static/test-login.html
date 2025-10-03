@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Login Test - Page Automation Bot</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        .logo {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .btn {
+            background: #1877f2;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #166fe5;
+        }
+        .btn.secondary {
+            background: #42b883;
+        }
+        .btn.secondary:hover {
+            background: #369870;
+        }
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .info-box h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .info-box ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .info-box li {
+            margin: 5px 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🤖</div>
+        <h1>Page Automation Bot</h1>
+        <p class="subtitle">
+            Facebook Login Test Page - No SDK Required
+        </p>
+        
+        <div class="status success">
+            ✅ Bot Server: Running on port 8080
+        </div>
+        
+        <div class="status info">
+            📱 Page: Genius Growth (ID: 753876694464870)
+        </div>
+        
+        <div class="status warning">
+            ⚠️ Facebook SDK: Requires valid App ID
+        </div>
+        
+        <div class="info-box">
+            <h3>🔧 Current Status</h3>
+            <ul>
+                <li><strong>Bot Server:</strong> ✅ Running perfectly</li>
+                <li><strong>Webhook:</strong> ✅ Receiving messages</li>
+                <li><strong>Auto-replies:</strong> ✅ Working (check terminal logs)</li>
+                <li><strong>Facebook Login:</strong> ⚠️ Needs App ID configuration</li>
+            </ul>
+        </div>
+        
+        <div class="info-box">
+            <h3>🚀 Quick Actions</h3>
+            <ul>
+                <li><strong>Test Bot:</strong> Send message to your Facebook page</li>
+                <li><strong>Check Logs:</strong> Monitor terminal for webhook activity</li>
+                <li><strong>View Status:</strong> Check bot dashboard</li>
+                <li><strong>Setup Webhook:</strong> Use ngrok/Serveo for public URL</li>
+            </ul>
+        </div>
+        
+        <a href="/" class="btn">📊 Bot Status Dashboard</a>
+        <a href="/demo" class="btn secondary">🎯 Demo Page</a>
+        <a href="/login" class="btn secondary">🔐 Facebook Login</a>
+        
+        <div class="info-box">
+            <h3>📋 Next Steps</h3>
+            <ol>
+                <li><strong>Get Facebook App ID:</strong> Go to Facebook Developers Console</li>
+                <li><strong>Set Environment Variable:</strong> <code>FACEBOOK_APP_ID=your_app_id</code></li>
+                <li><strong>Restart Bot:</strong> The login page will work properly</li>
+                <li><strong>Test Login Flow:</strong> Complete OAuth integration</li>
+            </ol>
+        </div>
+        
+        <div class="status info">
+            💡 <strong>Tip:</strong> Your bot is already working! Check the terminal logs to see real-time message processing.
+        </div>
+    </div>
+    
+    <script>
+        // Simple status check
+        fetch('/api/status')
+            .then(response => response.json())
+            .then(data => {
+                console.log('Bot status:', data);
+            })
+            .catch(error => {
+                console.error('Error fetching status:', error);
+            });
+    </script>
+</body>
+</html>

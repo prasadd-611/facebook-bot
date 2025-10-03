@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Login - Page Automation Bot</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        .logo {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .permissions-list {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .permissions-list h3 {
+            color: #333;
+            margin-top: 0;
+        }
+        .permission-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 8px 0;
+        }
+        .permission-item .icon {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        .login-btn {
+            background: #1877f2;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin: 10px;
+            min-width: 200px;
+        }
+        .login-btn:hover {
+            background: #166fe5;
+        }
+        .login-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .page-selection {
+            margin-top: 20px;
+            display: none;
+        }
+        .page-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .page-item:hover {
+            background: #f8f9fa;
+        }
+        .page-item.selected {
+            background: #e3f2fd;
+            border-color: #1877f2;
+        }
+        .page-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+        .page-info h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        .page-info p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+        .continue-btn {
+            background: #42b883;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+        }
+        .continue-btn:hover {
+            background: #369870;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🤖</div>
+        <h1>Page Automation Bot</h1>
+        <p class="subtitle">
+            Connect your Facebook account to enable automated messaging for your pages. 
+            This bot will help you manage customer conversations efficiently.
+        </p>
+        
+        <div class="permissions-list">
+            <h3>📋 Required Permissions</h3>
+            <div class="permission-item">
+                <span class="icon">💬</span>
+                <span>Send and receive messages on behalf of your pages</span>
+            </div>
+            <div class="permission-item">
+                <span class="icon">📊</span>
+                <span>Read page engagement and interactions</span>
+            </div>
+            <div class="permission-item">
+                <span class="icon">⚙️</span>
+                <span>Manage page metadata and settings</span>
+            </div>
+            <div class="permission-item">
+                <span class="icon">📄</span>
+                <span>View list of pages you manage</span>
+            </div>
+        </div>
+
+        <button id="loginBtn" class="login-btn" onclick="loginWithFacebook()">
+            🔐 Login with Facebook
+        </button>
+        
+        <button id="logoutBtn" class="login-btn" onclick="logoutFromFacebook()" style="display: none; background: #dc3545;">
+            🚪 Logout
+        </button>
+        
+        <button id="debugBtn" class="login-btn" onclick="debugFacebookConnection()" style="display: none; background: #007bff; margin-left: 10px;">
+            🔍 Debug Connection
+        </button>
+
+        <div id="status" class="status"></div>
+
+        <div id="pageSelection" class="page-selection">
+            <h3>Select a Page to Automate</h3>
+            <div id="pagesList"></div>
+            <button id="continueBtn" class="continue-btn" onclick="selectPage()">
+                Continue with Selected Page
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Facebook SDK initialization
+        window.fbAsyncInit = function() {
+            FB.init({
+                appId: '{{.AppID}}', // Will be replaced by server
+                cookie: true,
+                xfbml: true,
+                version: 'v18.0'
+            });
+            
+            // Check login status on page load
+            FB.getLoginStatus(function(response) {
+                if (response.status === 'connected') {
+                    console.log('User is already logged in');
+                    getUserPages();
+                }
+            });
+        };
+
+        // Load Facebook SDK
+        (function(d, s, id) {
+            var js, fjs = d.getElementsByTagName(s)[0];
+            if (d.getElementById(id)) return;
+            js = d.createElement(s); js.id = id;
+            js.src = "https://connect.facebook.net/en_US/sdk.js";
+            fjs.parentNode.insertBefore(js, fjs);
+        }(document, 'script', 'facebook-jssdk'));
+
+        let selectedPageId = null;
+        let userPages = [];
+
+        function loginWithFacebook() {
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.disabled = true;
+            loginBtn.textContent = '🔄 Connecting...';
+
+            FB.login(function(response) {
+                if (response.authResponse) {
+                    showStatus('success', '✅ Successfully connected to Facebook!');
+                    console.log('Login successful, getting user pages...');
+                    showLoginState(true);
+                    getUserPages();
+                } else {
+                    showStatus('error', '❌ Facebook login was cancelled or failed.');
+                    console.log('Login failed or cancelled');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = '🔐 Login with Facebook';
+                }
+            }, {
+                scope: 'pages_messaging,pages_read_engagement,pages_manage_metadata,pages_show_list',
+                return_scopes: true
+            });
+        }
+
+        function getUserPages() {
+            showStatus('info', '📄 Loading your Facebook pages...');
+            
+            // First, let's check what permissions we have
+            FB.api('/me/permissions', function(permResponse) {
+                console.log('Current permissions:', permResponse);
+                
+                // Now try to get pages
+                FB.api('/me/accounts', function(response) {
+                    console.log('Pages API response:', response);
+                    
+                    if (response && !response.error) {
+                        userPages = response.data;
+                        console.log('Found pages:', userPages.length, userPages);
+                        displayPages();
+                    } else {
+                        const errorMsg = response.error ? response.error.message : 'Unknown error';
+                        console.error('Failed to get pages:', errorMsg);
+                        console.error('Full error response:', response);
+                        
+                        // Show more detailed error information
+                        let detailedError = errorMsg;
+                        if (response.error) {
+                            detailedError += ` (Code: ${response.error.code})`;
+                            if (response.error.error_subcode) {
+                                detailedError += ` (Subcode: ${response.error.error_subcode})`;
+                            }
+                        }
+                        
+                        showStatus('error', '❌ Failed to load your pages: ' + detailedError);
+                        
+                        // Reset login button
+                        const loginBtn = document.getElementById('loginBtn');
+                        loginBtn.disabled = false;
+                        loginBtn.textContent = '🔐 Login with Facebook';
+                    }
+                });
+            });
+        }
+
+        function displayPages() {
+            const pageSelection = document.getElementById('pageSelection');
+            const pagesList = document.getElementById('pagesList');
+            const continueBtn = document.getElementById('continueBtn');
+
+            pagesList.innerHTML = '';
+            
+            if (userPages.length > 0) {
+                showStatus('info', `Choose one of your ${userPages.length} pages:`);
+                userPages.forEach(page => {
+                    const pageItem = document.createElement('div');
+                    pageItem.className = 'page-item';
+                    pageItem.onclick = () => selectPageItem(pageItem, page.id);
+                    
+                    pageItem.innerHTML = `
+                        <img src="https://graph.facebook.com/${page.id}/picture?type=square" 
+                             class="page-avatar" 
+                             onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjBGMEYwIi8+CjxwYXRoIGQ9Ik0yNSAyNUMzMC41MjI4IDI1IDM1IDIwLjUyMjggMzUgMTVDMzUgOS40NzE1IDMwLjUyMjggNSAyNSA1QzE5LjQ3NzIgNSAxNSA5LjQ3MTUgMTUgMTVDMTUgMjAuNTIyOCAxOS40NzcyIDI1IDI1IDI1WiIgZmlsbD0iI0NDQ0NDQyIvPgo8L3N2Zz4K'">
+                        <div class="page-info">
+                            <h4>${page.name}</h4>
+                            <p>ID: ${page.id}</p>
+                        </div>
+                    `;
+                    pagesList.appendChild(pageItem);
+                });
+            } else {
+                showStatus('warning', '⚠️ No pages found via API. Using manual page selection.');
+                
+                // Add manual page option for Genius Growth
+                const manualPageItem = document.createElement('div');
+                manualPageItem.className = 'page-item';
+                manualPageItem.onclick = () => selectPageItem(manualPageItem, '753876694464870');
+                
+                manualPageItem.innerHTML = `
+                    <img src="https://graph.facebook.com/753876694464870/picture?type=square" 
+                         class="page-avatar" 
+                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjBGMEYwIi8+CjxwYXRoIGQ9Ik0yNSAyNUMzMC41MjI4IDI1IDM1IDIwLjUyMjggMzUgMTVDMzUgOS40NzE1IDMwLjUyMjggNSAyNSA1QzE5LjQ3NzIgNSAxNSA5LjQ3MTUgMTUgMTVDMTUgMjAuNTIyOCAxOS40NzcyIDI1IDI1IDI1WiIgZmlsbD0iI0NDQ0NDQyIvPgo8L3N2Zz4K'">
+                    <div class="page-info">
+                        <h4>Genius Growth (Manual Selection)</h4>
+                        <p>ID: 753876694464870</p>
+                    </div>
+                `;
+                pagesList.appendChild(manualPageItem);
+            }
+
+            pageSelection.style.display = 'block';
+        }
+
+        function selectPageItem(element, pageId) {
+            // Remove previous selection
+            document.querySelectorAll('.page-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // Select current item
+            element.classList.add('selected');
+            selectedPageId = pageId;
+            
+            // Show continue button
+            document.getElementById('continueBtn').style.display = 'inline-block';
+        }
+
+        function selectPage() {
+            if (!selectedPageId) {
+                showStatus('error', '❌ Please select a page first.');
+                return;
+            }
+
+            const selectedPage = userPages.find(page => page.id === selectedPageId);
+            const continueBtn = document.getElementById('continueBtn');
+
+            continueBtn.disabled = true;
+            continueBtn.textContent = '🔄 Setting up page...';
+            
+            // Handle manual page selection
+            let pageName = 'Genius Growth';
+            let pageToken = 'manual_selection';
+            
+            if (selectedPage) {
+                pageName = selectedPage.name;
+                pageToken = selectedPage.access_token;
+            }
+            
+            // Send page selection to backend
+            fetch('/api/select-page', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    page_id: selectedPageId,
+                    page_name: pageName,
+                    token: pageToken
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showStatus('success', `✅ ${data.message}`);
+
+                    // Hide the continue button immediately
+                    continueBtn.style.display = 'none';
+
+                    setTimeout(() => {
+                        showStatus('info', '🎉 Page setup complete! Your bot is now ready to automate messages for this page.');
+
+                        // Show next steps immediately
+                        setTimeout(() => {
+                            showNextSteps(selectedPage);
+                            // Scroll to show the next steps
+                            setTimeout(() => {
+                                document.querySelector('.info').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 500);
+                        }, 1000);
+                    }, 1000);
+                } else {
+                    showStatus('error', '❌ Failed to setup page: ' + (data.error || 'Unknown error'));
+                    continueBtn.disabled = false;
+                    continueBtn.textContent = 'Continue with Selected Page';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus('error', '❌ Network error: ' + error.message);
+                continueBtn.disabled = false;
+                continueBtn.textContent = 'Continue with Selected Page';
+            });
+        }
+        
+        function showNextSteps(page) {
+            const nextStepsHtml = `
+                <div class="info" style="margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 12px; border: 2px solid #4caf50;">
+                    <h3 style="color: #2e7d32; margin-top: 0;">🚀 Next Steps</h3>
+                    <div style="text-align: left;">
+                        <p><strong>1. Test Your Bot:</strong></p>
+                        <ul>
+                            <li>Send a message to your page "${page ? page.name : 'Genius Growth'}"</li>
+                            <li>Check if the bot responds automatically</li>
+                        </ul>
+                        
+                        <p><strong>2. Monitor Activity:</strong></p>
+                        <ul>
+                            <li>Visit <a href="/" target="_blank">Bot Status Page</a></li>
+                            <li>Check logs for message processing</li>
+                        </ul>
+                        
+                        <p><strong>3. Customize Responses:</strong></p>
+                        <ul>
+                            <li>Edit the response logic in your bot code</li>
+                            <li>Add more sophisticated message handling</li>
+                        </ul>
+                        
+                        <p><strong>4. App Review Preparation:</strong></p>
+                        <ul>
+                            <li>Follow the <a href="/static/SCREENCAST_GUIDE.md" target="_blank">Screencast Guide</a></li>
+                            <li>Use the <a href="/static/APP_REVIEW_CHECKLIST.md" target="_blank">App Review Checklist</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #e8f5e8; border-radius: 8px; border-left: 4px solid #4caf50;">
+                        <h4 style="color: #2e7d32; margin: 0 0 10px 0;">✅ Setup Complete!</h4>
+                        <p style="margin: 0; color: #2e7d32;">Your Facebook Messenger bot is now active and ready to automate messages for <strong>${page ? page.name : 'Genius Growth'}</strong>!</p>
+                    </div>
+                </div>
+            `;
+            
+            // Insert after the page selection section instead of at the bottom
+            const pageSelection = document.getElementById('pageSelection');
+            if (pageSelection) {
+                pageSelection.insertAdjacentHTML('afterend', nextStepsHtml);
+            } else {
+                document.querySelector('.container').insertAdjacentHTML('beforeend', nextStepsHtml);
+            }
+        }
+
+        function showStatus(type, message) {
+            const status = document.getElementById('status');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            status.style.display = 'block';
+        }
+
+        // Check if user is already logged in
+        FB.getLoginStatus(function(response) {
+            if (response.status === 'connected') {
+                showStatus('info', '✅ Already logged in to Facebook');
+                showLoginState(true);
+                getUserPages();
+            } else {
+                showLoginState(false);
+            }
+        });
+        
+        function showLoginState(isLoggedIn) {
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const debugBtn = document.getElementById('debugBtn');
+            
+            if (isLoggedIn) {
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                debugBtn.style.display = 'inline-block';
+            } else {
+                loginBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+                debugBtn.style.display = 'none';
+            }
+        }
+        
+        function logoutFromFacebook() {
+            FB.logout(function(response) {
+                console.log('Logged out:', response);
+                showStatus('info', '👋 Logged out from Facebook');
+                showLoginState(false);
+                
+                // Hide page selection
+                document.getElementById('pageSelection').style.display = 'none';
+                
+                // Reset state
+                selectedPageId = null;
+                userPages = [];
+            });
+        }
+
+        function debugFacebookConnection() {
+            console.log('=== DEBUGGING FACEBOOK CONNECTION ===');
+            
+            // Check login status
+            FB.getLoginStatus(function(response) {
+                console.log('Login status:', response);
+                
+                if (response.status === 'connected') {
+                    // Check user info
+                    FB.api('/me', function(userResponse) {
+                        console.log('User info:', userResponse);
+                        
+                        // Check permissions
+                        FB.api('/me/permissions', function(permResponse) {
+                            console.log('Permissions:', permResponse);
+                            
+                            // Try to get pages with different approaches
+                            FB.api('/me/accounts', function(pagesResponse) {
+                                console.log('Pages response:', pagesResponse);
+                                
+                                // Also try with fields parameter
+                                FB.api('/me/accounts?fields=id,name,access_token', function(pagesWithFieldsResponse) {
+                                    console.log('Pages with fields:', pagesWithFieldsResponse);
+                                    
+                                    showStatus('info', '🔍 Debug info logged to console. Check browser developer tools (F12)');
+                                });
+                            });
+                        });
+                    });
+                } else {
+                    showStatus('error', '❌ Not connected to Facebook');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
